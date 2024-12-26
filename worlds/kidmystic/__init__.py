@@ -6,6 +6,7 @@ from .data import BASE_ID, stuff
 
 assert len({row.id() for row in stuff}) == len(stuff)
 assert len({row.location_name for row in stuff}) == len(stuff)
+assert all(row.item_name for row in stuff)
 
 
 REGION_NAMES = [
