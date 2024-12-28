@@ -77,6 +77,12 @@ class KidMysticWorld(World):
             # item.code = None
             loc.place_locked_item(item)
 
+        final_loc = self.get_location("Defeat Bobby Khan")
+        victory_item = unplaced_items.pop(final_loc.address - BASE_ID)
+        final_loc.place_locked_item(victory_item)
+        final_loc.address = None
+        self.multiworld.completion_condition[self.player] = lambda state: state.has(victory_item.name, self.player)
+
         chapter_ids = [5 * 50 + 0, 0 * 50 + 20 + 14, 1 * 50 + 20 + 12, 2 * 50 + 20 + 15]
         if False:
             # random chapter order
