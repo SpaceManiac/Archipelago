@@ -3,7 +3,7 @@ from typing import Callable, NamedTuple
 from BaseClasses import CollectionState, ItemClassification
 
 
-BASE_ID = 1234
+BASE_ID = 1234  # TODO
 
 
 class P(NamedTuple):

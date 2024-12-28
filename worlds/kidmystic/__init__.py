@@ -9,6 +9,7 @@ assert len({row.location_name for row in stuff}) == len(stuff)
 assert all(row.item_name for row in stuff)
 
 
+GAME = "Kid Mystic"
 REGION_NAMES = [
     "Chapter 1",
     "Chapter 2",
@@ -20,11 +21,11 @@ REGION_NAMES = [
 
 
 class KmItem(Item):
-    game = "Kid Mystic"
+    game = GAME
 
 
 class KmLocation(Location):
-    game = "Kid Mystic"
+    game = GAME
 
     def __init__(self, player, parent, row):
         super().__init__(player, row.location_name, BASE_ID + row.id(), parent)
@@ -32,9 +33,9 @@ class KmLocation(Location):
 
 
 class KidMysticWorld(World):
-    game = "Kid Mystic"
+    game = GAME
 
-    base_id = BASE_ID  # TODO
+    base_id = BASE_ID
 
     item_name_to_id = {row.item_name: BASE_ID + row.id() for row in stuff}
     location_name_to_id = {row.location_name: BASE_ID + row.id() for row in stuff}
