@@ -1,6 +1,7 @@
+from dataclasses import dataclass
 import functools
-import random
 from BaseClasses import Item, ItemClassification, Location, Region
+from Options import DefaultOnToggle, PerGameCommonOptions, Toggle
 from worlds.AutoWorld import World
 from .data import BASE_ID, stuff
 
@@ -20,6 +21,12 @@ REGION_NAMES = [
 ]
 
 
+@dataclass
+class KmOptions(PerGameCommonOptions):
+    deathlink: Toggle
+    randomize_level_ups: DefaultOnToggle
+
+
 class KmItem(Item):
     game = GAME
 
@@ -34,8 +41,10 @@ class KmLocation(Location):
 
 class KidMysticWorld(World):
     game = GAME
-
     base_id = BASE_ID
+
+    options_dataclass = KmOptions
+    options: KmOptions
 
     item_name_to_id = {row.item_name: BASE_ID + row.id() for row in stuff}
     location_name_to_id = {row.location_name: BASE_ID + row.id() for row in stuff}
@@ -82,40 +91,33 @@ class KidMysticWorld(World):
         victory_item = unplaced_items.pop(final_loc.address - BASE_ID)
         final_loc.place_locked_item(victory_item)
         final_loc.address = None
-        self.multiworld.completion_condition[self.player] = lambda state: state.has(victory_item.name, self.player)
+        self.multiworld.completion_condition[self.player] = lambda state: state.has(
+            victory_item.name, self.player
+        )
 
         chapter_ids = [5 * 50 + 0, 0 * 50 + 20 + 14, 1 * 50 + 20 + 12, 2 * 50 + 20 + 15]
-        if False:
-            # random chapter order
-            # TODO: is random even legal here?
-            self.multiworld.push_precollected(
-                unplaced_items.pop(random.choice(chapter_ids))
-            )
-            pass
-        else:
-            # fixed chapter order
-            self.multiworld.push_precollected(unplaced_items.pop(5 * 50 + 0))
-            lock_default_item(0 * 50 + 20 + 14)
-            lock_default_item(1 * 50 + 20 + 12)
-            lock_default_item(2 * 50 + 20 + 15)
 
-        if True:
-            # random xp rewards
-            pass
-        else:
+        # fixed chapter order
+        self.multiworld.push_precollected(unplaced_items.pop(5 * 50 + 0))
+        lock_default_item(0 * 50 + 20 + 14)
+        lock_default_item(1 * 50 + 20 + 12)
+        lock_default_item(2 * 50 + 20 + 15)
+
+        if not self.options.randomize_level_ups:
             # xp gives you levels
             for i in range(1, 50):
                 lock_default_item(5 * 50 + i)
 
-        if False:
-            # random reward for passing a level
-            pass
-        else:
-            # passing a level just gives you the credit for passing that level
-            for chapter in range(4):
-                for map in range(24):
-                    lvl_id = chapter * 50 + 20 + map
-                    if lvl_id in unplaced_items and lvl_id not in chapter_ids:
-                        lock_default_item(chapter * 50 + 20 + map)
+        # passing a level just gives you the credit for passing that level
+        for chapter in range(4):
+            for map in range(24):
+                lvl_id = chapter * 50 + 20 + map
+                if lvl_id in unplaced_items and lvl_id not in chapter_ids:
+                    lock_default_item(chapter * 50 + 20 + map)
 
         self.multiworld.itempool.extend(unplaced_items.values())
+
+    def fill_slot_data(self):
+        return {
+            "deathlink": self.options.deathlink
+        }
