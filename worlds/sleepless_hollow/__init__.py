@@ -42,9 +42,11 @@ class SleeplessHollowWorld(World):
         ]
 
         for row in entrances:
-            exit = region_list[row.src].connect(region_list[row.dest], None)
-            if row.access_rule:
-                exit.access_rule = partial(row.access_rule, self.player)
+            region_list[row.src].connect(
+                region_list[row.dest],
+                f"{region_list[row.dest].name} {row.name}" if row.name else None,
+                partial(row.access_rule, self.player) if row.access_rule else None,
+            )
 
         for row in locations:
             loc = SleeplessLocation(
