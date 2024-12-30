@@ -42,9 +42,10 @@ class SleeplessHollowWorld(World):
         ]
 
         for row in entrances:
-            region_list[row.src].connect(
+            src = region_list[row.src]
+            src.connect(
                 region_list[row.dest],
-                f"{region_list[row.dest].name} {row.name}" if row.name else None,
+                f"{src.name} {row.name}" if row.name else None,
                 partial(row.access_rule, self.player) if row.access_rule else None,
             )
 
@@ -76,5 +77,5 @@ class SleeplessHollowWorld(World):
 
     def fill_slot_data(self):
         return {
-            "deathlink": self.options.deathlink,
+            "deathlink": self.options.deathlink.value,
         }
