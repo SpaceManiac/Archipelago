@@ -51,7 +51,7 @@ def all_hammers(player: int, state: CollectionState) -> bool:
 
 
 def mystic(what: str, player: int, state: CollectionState) -> bool:
-    return state.has("Hammer Up", player) and state.has("what", player)
+    return state.has("Hammer Up", player) and state.has(what, player)
 
 
 hammer_up = partial(has, "Hammer Up", 1)
@@ -179,7 +179,7 @@ regions = [
     RegionRow('Tomb Of Din entrance'),
     RegionRow('Tomb Of Din shrine'),
     RegionRow('Tomb Of Din from dumb side'),
-    RegionRow('Tomb Of Din simon'),
+    RegionRow('Tomb Of Din NW simon'),
     RegionRow('Tomb Of Din beetle nest'),
     RegionRow('Tomb Of Din dark room'),
     RegionRow('Tomb Of Din NE'),
@@ -292,11 +292,11 @@ entrances = [
     EntranceRow(14, 16, '', sparkthrower),
     EntranceRow(16, 14, '', sparkthrower),
     EntranceRow(16, 15, '', sparkthrower),
-    EntranceRow(18, 21, '', key_green),
-    EntranceRow(21, 18, '', key_green),
-    EntranceRow(21, 22, '', planetsmasher),
     EntranceRow(18, 17, '', hammer_up),
     EntranceRow(17, 18, '', hammer_up),
+    EntranceRow(17, 21, '', key_green),
+    EntranceRow(21, 17, '', key_green),
+    EntranceRow(21, 22, '', planetsmasher),
     EntranceRow(17, 23, '', bonecrusher),
     EntranceRow(17, 19, '', None),
     EntranceRow(25, 24, '', hammer_up),
@@ -312,6 +312,8 @@ entrances = [
     EntranceRow(29, 35, '', hammer_up),
     EntranceRow(29, 30, '', darkness_gate),
     EntranceRow(30, 29, '', darkness_gate),
+    EntranceRow(37, 36, '', None),
+    EntranceRow(36, 37, '', None),
     EntranceRow(39, 36, '', None),
     EntranceRow(36, 38, '', hammer_up),
     EntranceRow(42, 43, '', None),
@@ -415,8 +417,8 @@ locations = [
     LocationRow(81, 21, 'Tomb Of Flames center yellow door 1', LocationProgressType.DEFAULT, key_yellow),
     LocationRow(82, 21, 'Tomb Of Flames center yellow door 2', LocationProgressType.DEFAULT, key_yellow),
     LocationRow(83, 21, 'Tomb Of Flames center hall', LocationProgressType.DEFAULT, None),
-    LocationRow(84, 17, 'Tomb Of Flames island 1', LocationProgressType.DEFAULT, bonecrusher),
-    LocationRow(85, 17, 'Tomb Of Flames island 2', LocationProgressType.DEFAULT, bonecrusher),
+    LocationRow(84, 17, 'Tomb Of Flames NE island 1', LocationProgressType.DEFAULT, bonecrusher),
+    LocationRow(85, 17, 'Tomb Of Flames NE island 2', LocationProgressType.DEFAULT, bonecrusher),
     LocationRow(86, 17, "Tomb Of Flames 7 o'clock 2", LocationProgressType.DEFAULT, None),
     LocationRow(87, 17, "Tomb Of Flames 7 o'clock 3", LocationProgressType.DEFAULT, None),
     LocationRow(88, 17, "Tomb Of Flames 11 o'clock 1", LocationProgressType.DEFAULT, None),
@@ -494,7 +496,7 @@ locations = [
     LocationRow(162, 36, 'Tomb Of Sparks N', LocationProgressType.DEFAULT, bonecrusher),
     LocationRow(163, 36, 'Tomb Of Sparks NE portal 1', LocationProgressType.DEFAULT, None),
     LocationRow(164, 36, 'Tomb Of Sparks NE portal 3', LocationProgressType.DEFAULT, None),
-    LocationRow(165, 36, 'Tomb Of Sparks NE portal 3 2', LocationProgressType.DEFAULT, None),
+    LocationRow(165, 36, 'Tomb Of Sparks NE portal 2', LocationProgressType.DEFAULT, None),
     LocationRow(166, 36, 'Tomb Of Sparks NE portal 4', LocationProgressType.DEFAULT, None),
     LocationRow(167, 36, 'Tomb Of Sparks NE pool', LocationProgressType.DEFAULT, hammer_up),
     LocationRow(168, 36, 'Tomb Of Sparks past NE pool', LocationProgressType.DEFAULT, hammer_up),

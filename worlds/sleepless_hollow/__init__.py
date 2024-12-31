@@ -81,10 +81,11 @@ class SleeplessHollowWorld(World):
                 self.multiworld.itempool.append(self.create_item(row.name, c))
                 if row.name == "Hammer Up":
                     # only the first Hammer Up is progression
-                    c = ItemClassification.useful
+                    #c = ItemClassification.useful
+                    pass
 
     def set_rules(self):
-        if self.options.enforce_priority_locations.value:
+        if False and self.options.enforce_priority_locations.value:
             for loc_name in self.location_name_to_id.keys():
                 loc = self.get_location(loc_name)
                 if loc.sleepless_priority_spot:
