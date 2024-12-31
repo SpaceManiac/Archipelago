@@ -1,7 +1,7 @@
 from dataclasses import dataclass
 from functools import partial
-from BaseClasses import Item, ItemClassification, Location, Region
-from Options import PerGameCommonOptions, Toggle
+from BaseClasses import Item, ItemClassification, Location, LocationProgressType, Region
+from Options import DefaultOnToggle, PerGameCommonOptions, Toggle
 from worlds.AutoWorld import World
 from .data import BASE_ID, items, regions, entrances, locations
 
@@ -12,6 +12,7 @@ GAME = "Sleepless Hollow"
 @dataclass
 class SleeplessOptions(PerGameCommonOptions):
     deathlink: Toggle
+    enforce_priority_locations: DefaultOnToggle
     entrance_randomizer: Toggle
 
 
@@ -53,6 +54,9 @@ class SleeplessHollowWorld(World):
             loc = SleeplessLocation(
                 self.player, row.name, BASE_ID + row.id, region_list[row.parent_region]
             )
+            # TODO: having >0 but <(num progression items) PRIORITY locations isn't allowed
+            #loc.progress_type = row.progress_type
+            loc.sleepless_priority_spot = row.progress_type == LocationProgressType.PRIORITY
             if row.access_rule:
                 loc.access_rule = partial(row.access_rule, self.player)
             loc.parent_region.locations.append(loc)
@@ -60,20 +64,38 @@ class SleeplessHollowWorld(World):
         self.multiworld.regions.extend(region_list)
         origin_region.connect(region_list[0])
 
-    def create_item(self, item: str, row=None) -> SleeplessItem:
+        self.get_region("Horseradish Hill").add_locations({"Headless Horseradish": None}, SleeplessLocation)
+
+    def create_item(self, item: str, item_classification: ItemClassification = None) -> SleeplessItem:
         return SleeplessItem(
             item,
-            row.item_classification if row else ItemClassification.filler,
+            item_classification or ItemClassification.filler,
             self.item_name_to_id[item],
             self.player,
         )
 
     def create_items(self):
         for row in items:
+            c = row.item_classification
             for _ in range(row.count):
-                self.multiworld.itempool.append(self.create_item(row.name, row))
+                self.multiworld.itempool.append(self.create_item(row.name, c))
+                if row.name == "Hammer Up":
+                    # only the first Hammer Up is progression
+                    c = ItemClassification.useful
 
-        # TODO: create Victory event
+    def set_rules(self):
+        if self.options.enforce_priority_locations.value:
+            for loc_name in self.location_name_to_id.keys():
+                loc = self.get_location(loc_name)
+                if loc.sleepless_priority_spot:
+                    loc.item_rule = self._require_progression_useful
+
+        self.get_location("Headless Horseradish").place_locked_item(SleeplessItem("Victory", ItemClassification.progression, None, self.player))
+        self.multiworld.completion_condition[self.player] = lambda state: state.has("Victory", self.player)
+
+    def _require_progression_useful(self, item: Item) -> bool:
+        require = ItemClassification.progression | ItemClassification.useful
+        return item.classification & require == require
 
     def fill_slot_data(self):
         return {
