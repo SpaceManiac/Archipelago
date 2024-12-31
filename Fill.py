@@ -12,10 +12,10 @@ from worlds.generic.Rules import add_item_rule
 
 
 class FillError(RuntimeError):
-    def __init__(self, *args: typing.Union[str, typing.Any], **kwargs) -> None:
-        if "multiworld" in kwargs and isinstance(args[0], str):
+    def __init__(self, *args: typing.Union[str, typing.Any], multiworld: MultiWorld = None, **kwargs) -> None:
+        if multiworld is not None and isinstance(args[0], str):
             placements = (args[0] + f"\nAll Placements:\n" +
-                          f"{[(loc, loc.item) for loc in kwargs['multiworld'].get_filled_locations()]}")
+                          f"{[(loc, loc.item) for loc in multiworld.get_filled_locations()]}")
             args = (placements, *args[1:])
         super().__init__(*args)
 
