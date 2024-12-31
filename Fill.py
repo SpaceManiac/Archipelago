@@ -15,10 +15,26 @@ class FillError(RuntimeError):
     def __init__(self, *args: typing.Union[str, typing.Any], multiworld: MultiWorld = None, **kwargs) -> None:
         if multiworld is not None and isinstance(args[0], str):
             filled = multiworld.get_filled_locations()
-            width = max(len(str(loc)) for loc in filled)
-            placements = f"All placements:\n" + "\n".join(f"    {loc!s:<{width}} : {loc.item}" for loc in filled)
+            loc_width = max(len(str(loc)) for loc in filled)
+            placements = f"All placements {len(filled)}:\n" + "\n".join(f"    {loc!s:<{loc_width}} : {loc.item}" for loc in filled)
             args = (f"{args[0]}\n{placements}", *args[1:])
         super().__init__(*args)
+
+
+def no_more_spots(name: str, multiworld: MultiWorld, unplaced_items: list[Item], locations: list[Location], placements: list[Location], retracted: dict[Location, Item] = None) -> FillError:
+    counted_unplaced_items = Counter(unplaced_items)
+    count_width = max(len(str(v)) for v in counted_unplaced_items.values())
+    loc_width = max(len(str(loc)) for loc in placements)
+    return FillError(
+        f"No more spots to place {len(unplaced_items)} {name} items. Remaining locations are invalid.\n"
+        f"Unplaced items {len(unplaced_items)}:\n"
+        f"    {'\n    '.join(f"{v:>{count_width}}x {k}" for k, v in counted_unplaced_items.items())}\n"
+        f"Unfilled locations {len(locations)}:\n"
+        f"    {'\n    '.join(str(loc) for loc in locations)}\n"
+        f"Already placed {len(placements)}:\n"
+        f"    {'\n    '.join(f"{loc!s:<{loc_width}} : {f"{retracted[loc]} (retracted)" if retracted and loc in retracted else loc.item}" for loc in placements)}",
+        multiworld=multiworld
+    )
 
 
 def _log_fill_progress(name: str, placed: int, total_items: int) -> None:
@@ -178,6 +194,7 @@ def fill_restrictive(multiworld: MultiWorld, base_state: CollectionState, locati
     if total > 1000:
         _log_fill_progress(name, placed, total)
 
+    retracted = {}
     if cleanup_required:
         # validate all placements and remove invalid ones
         state = sweep_from_pool(
@@ -187,6 +204,7 @@ def fill_restrictive(multiworld: MultiWorld, base_state: CollectionState, locati
             if multiworld.worlds[placement.item.player].options.accessibility != "minimal" and not placement.can_reach(state):
                 placement.item.location = None
                 unplaced_items.append(placement.item)
+                retracted[placement] = placement.item
                 placement.item = None
                 locations.append(placement)
 
@@ -208,17 +226,14 @@ def fill_restrictive(multiworld: MultiWorld, base_state: CollectionState, locati
     if not allow_partial and len(unplaced_items) > 0 and len(locations) > 0:
         # There are leftover unplaceable items and locations that won't accept them
         if multiworld.can_beat_game():
+            counted_unplaced_items = Counter(unplaced_items)
+            width = max(len(str(v)) for v in counted_unplaced_items.values())
             logging.warning(
                 f"Not all items placed. Game beatable anyway.\nCould not place:\n"
-                f"{', '.join(str(item) for item in unplaced_items)}")
+                f"    {'\n    '.join(f"{v:>{width}}x {k}" for k, v in counted_unplaced_items.items())}"
+            )
         else:
-            raise FillError(f"No more spots to place {len(unplaced_items)} items. Remaining locations are invalid.\n"
-                            f"Unplaced items:\n"
-                            f"{', '.join(str(item) for item in unplaced_items)}\n"
-                            f"Unfilled locations:\n"
-                            f"{', '.join(str(location) for location in locations)}\n"
-                            f"Already placed {len(placements)}:\n"
-                            f"{', '.join(str(place) for place in placements)}", multiworld=multiworld)
+            raise no_more_spots(name, multiworld, unplaced_items, locations, placements, retracted)
 
     item_pool.extend(unplaced_items)
 
@@ -299,13 +314,7 @@ def remaining_fill(multiworld: MultiWorld,
                 last_batch.append(multiworld.worlds[item.player].create_filler())
             remaining_fill(multiworld, locations, unplaced_items, name + " Start Inventory Retry")
         else:
-            raise FillError(f"No more spots to place {len(unplaced_items)} items. Remaining locations are invalid.\n"
-                            f"Unplaced items:\n"
-                            f"{', '.join(str(item) for item in unplaced_items)}\n"
-                            f"Unfilled locations:\n"
-                            f"{', '.join(str(location) for location in locations)}\n"
-                            f"Already placed {len(placements)}:\n"
-                            f"{', '.join(str(place) for place in placements)}", multiworld=multiworld)
+            raise no_more_spots(name, multiworld, unplaced_items, locations, placements)
 
     itempool.extend(unplaced_items)
 
