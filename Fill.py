@@ -14,9 +14,10 @@ from worlds.generic.Rules import add_item_rule
 class FillError(RuntimeError):
     def __init__(self, *args: typing.Union[str, typing.Any], multiworld: MultiWorld = None, **kwargs) -> None:
         if multiworld is not None and isinstance(args[0], str):
-            placements = (args[0] + f"\nAll Placements:\n" +
-                          f"{[(loc, loc.item) for loc in multiworld.get_filled_locations()]}")
-            args = (placements, *args[1:])
+            filled = multiworld.get_filled_locations()
+            width = max(len(str(loc)) for loc in filled)
+            placements = f"All placements:\n" + "\n".join(f"    {loc!s:<{width}} : {loc.item}" for loc in filled)
+            args = (f"{args[0]}\n{placements}", *args[1:])
         super().__init__(*args)
 
 
