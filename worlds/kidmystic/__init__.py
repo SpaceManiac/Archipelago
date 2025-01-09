@@ -119,5 +119,5 @@ class KidMysticWorld(World):
 
     def fill_slot_data(self):
         return {
-            "deathlink": self.options.deathlink
+            "deathlink": self.options.deathlink.value
         }
